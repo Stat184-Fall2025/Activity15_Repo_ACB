@@ -1,0 +1,13 @@
+Create a proper YAML header for the project
+Put together code annex so that it adds echoes from other segments to it
+Edit Army Data so that the file is reproducible and works as embedded code
+Format program so that only the table shows up and the raw code is added to the code annex
+Edit Baby Names so that the file is reproducible and works as embedded code
+Format program so that only the visualization shows up and the raw code is added to the code annex
+Edit the Box Volume so that the file is reproducible and works as embedded code
+Format program so that only the visualization shows up and the raw code is added to the code annex
+Write up the Narrative at the end of the file explaining what was learned throughout the project
+Upload QMD file and the rendered PDF to github repo
+Create issues for every significant change to the repo
+One for the uploading of my Activity 14 QMD and PDF
+Another for the creation of my 
