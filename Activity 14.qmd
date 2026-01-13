@@ -1,0 +1,135 @@
+---
+title: "Activity 14"
+author: "Arihaan C Barua"
+date: "2025-11-18"
+format: 
+  pdf:
+    fig-align: center
+    cap-location: top
+    geometry: 
+      - top=1in
+      - left=1in
+      - right=1in
+      - bottom=1in
+editor: visual
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+## Armed Forces Data
+
+My Armed Forces table shows that the enlisted Army force is concentrated at the junior ranks (E1–E4), with E4 being, by far, the modal grade having 94k total. The table shows that women are a minority at every rank, but their share is not constant across grades: they make up about 15–19% at E1–E5 (1,326/8,755 ≈ 15% at E1; 10,229/54,004 ≈ 19% at E3), then drop to around 12–13% from E6 through E9 (394/3,259 ≈ 12% at E9). Because the female proportion changes by rank, sex and rank are likely not independent for this subgroup. A reasonable narrative is that there is a wide base of junior enlisted with relatively higher female representation early on, followed by a tapering pipeline in the senior enlisted grades, probably caused by retention or promotion rates that reduce women’s representation at the top of the enlisted structure.
+
+```{r}
+#| label: ArmedForces
+#| echo: false
+# Loading the necessary libraries
+library(dplyr)
+library(ggplot2)
+library(googlesheets4)
+gs4_deauth()  # the sheet is view-only/public
+# Armed Forces Problem ---------------------------------------------------------
+# Wrangling the data----------------------------
+# this just helps keep the code clean and condense
+url <- "https://docs.google.com/spreadsheets/d/19xQnI1cBh6Jkw7eP8YQuuicMlVDF7Gr-nXCb5qbwb_E/edit?usp=sharing"
+# Loading the data from google sheets
+raw <- read_sheet(url, sheet = 1, range = "A3:S31", col_names = TRUE)
+tidy_af <- raw[-c(10, 16, 27), ]
+
+# Putting together Two Way Frequency Table ------------------
+df <- tidy_af %>%
+  filter(`Pay Grade` %in% paste0("E", 1:9)) %>% # Making the column names E1 to E9
+  select(`Pay Grade`,         # Selecting the correct columns to take data from
+         Male   = `Male...2`,
+         Female = `Female...3`,
+         Total  = `Total...4`)
+
+# building the two-way frequency table: rows = Male/Female/Total, columns = E1 to E9
+freq_tab <- rbind(
+  Male = df$Male,
+  Female = df$Female,
+  Total = df$Total
+)
+colnames(freq_tab) <- df$`Pay Grade`
+
+freq_tab
+```
+
+## Baby Names
+
+My initial attempt with the Baby Names graph was to see whether the popularity of the Grateful Dead (a very popular and culturally significant US jam band from the 60’s - 90’s) influenced baby names by examining uncommon names that are centric around the band’s song titles. While the name Althea showed a spike in use during the band's active years, these trajectories simply suggest that name popularity is cyclical, possibly tied to cultural norms, and that unisex names (like Casey) can experience broader/sharper spikes.
+
+```{r}
+#| label: fig-BabyNames
+#| fig-width: 6
+#| fig-height: 4
+#| echo: false
+# Baby Names Problem --------------------------------------------------
+# Loading the necessary libraries
+library(dplyr)
+library(ggplot2)
+library(scales)
+library(babynames)
+
+target_names <- c("Bertha","Althea","Cherise","Casey") #creating a list of target names
+
+# Wrangling just the names I'm going to be plotting
+names_yearly <- babynames %>%
+  filter(name %in% target_names, year >= 1880, year <= 2017) %>%
+  group_by(year, name, sex) %>%
+  summarise(total = sum(n), .groups = "drop")
+
+# plotting the actual names using my wrangled data
+ggplot(names_yearly, aes(x = year, y = total, color = name, group = name)) +
+  geom_line(linewidth = 0.7, na.rm = TRUE) +
+  geom_point(size = 0.7, alpha = 0.7, na.rm = TRUE) +
+  facet_wrap(~ sex, ncol = 1, labeller = as_labeller(c(F = "Female", M = "Male"))) +
+  scale_x_continuous(limits = c(1880, 2017),
+                     breaks = seq(1880, 2016, by = 20),
+                     minor_breaks = seq(1880, 2016, by = 10)) +
+  scale_y_continuous(labels = label_comma()) +
+  labs(
+    title = "Popularity of Bertha, Althea, Cherise, and Casey 1880–2017",
+    x = "Year", y = "Total number of births", color = "Name"
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(legend.position = "bottom",
+        panel.grid.minor = element_blank(),
+        strip.text = element_text(face = "bold"))
+
+```
+
+## Box Volume
+
+The graph of box_volume(x) is bell-shaped because the volume is zero at both extremes (when no square is cut out). This either happens because the box has no height as x is 0, or the cutout is too large (approaching half of the 36 inch side), so the base collapses to zero; therefore, the volume rises from zero, reach a single peak, and then falls back to zero. The peak occurs at a cut size of about 6.8 inches which is where the trade-off between height and base area is most favorable; this is the cut that yields the maximum box volume for the 36″ by 48″ sheet.
+
+```{r}
+#| label: fig-BoxVolume
+#| fig-width: 6
+#| fig-height: 4
+#| echo: false
+# Box Volume Problem -----------------------------------------------------
+# This function computes the box volume based on given inputs (x=36, y=48)
+getVolume <- function(PAPER_WIDTH=36, PAPER_LENGTH=48, square_length){
+  box_volume <- (PAPER_WIDTH-(2*square_length))*(PAPER_LENGTH-(2*square_length))*square_length
+  return(box_volume)
+}
+# plotting the function from 0 to half the available width
+curve(getVolume(square_length=x), from = 0, to = 18,
+      xlab = "X-axis", ylab = "Y-axis", main = "Graph of box_volume(x)")
+```
+
+## Narrative
+
+This activity showed me how to turn a handful of small individual projects into a single reproducible report. While I found it difficult to properly follow the qmd format so that I could show the results of my code without the script, the hardest part of this activity for me was pulling the three pieces (Armed Forces, Baby Names, and Box Volume) into one renderable and reproducible project. I used a lot of unconventional and uncommon libraries in order to complete the projects in ways that were convenient or familiar to me through my previous coding experiences. I had to alter much of my original code when incorporating it into this qmd file in order to have it render successfully and properly. Properly displaying my visualizations was initially also a challenge, but it was relatively simple to fix through trial and error.
+
+# Code Appendix
+
+```{r codeAppendix}
+#| ref.label = knitr::all_labels(),
+#| echo = TRUE,
+#| eval = FALSE
+
+```
